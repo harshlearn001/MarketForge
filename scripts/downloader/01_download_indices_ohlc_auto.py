@@ -55,7 +55,7 @@ def fetch_indices() -> pd.DataFrame:
     session.headers.update(HEADERS)
 
     home = session.get(
-        "https://www.nseindia.in/",
+        "https://www.nseindia.com/",
         timeout=20
     )
     home.raise_for_status()
