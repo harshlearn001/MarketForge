@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, time
 from pathlib import Path
 import re
 import pandas as pd
-import requests
+from curl_cffi import requests
 
 # ==================================================
 # CONFIG
@@ -51,20 +51,27 @@ URL = "https://www.nseindia.com/api/allIndices"
 
 
 def fetch_indices() -> pd.DataFrame:
-    session = requests.Session()
+    session = requests.Session(impersonate="chrome")
     session.headers.update(HEADERS)
-    session.get("https://www.nseindia.com/", timeout=10)
+
+    home = session.get(
+        "https://www.nseindia.in/",
+        timeout=20
+    )
+    home.raise_for_status()
 
     response = session.get(URL, timeout=30)
     response.raise_for_status()
 
     payload = response.json()
     data = payload.get("data", [])
+
     if not data:
         raise RuntimeError("NSE allIndices API returned no rows")
 
-    return pd.DataFrame(data)
+    print(f"NSE records received: {len(data)}")
 
+    return pd.DataFrame(data)
 
 def previous_trading_day(day):
     while day.weekday() >= 5:
